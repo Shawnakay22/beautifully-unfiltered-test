@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Beautifully Unfiltered | Luxury Digital Greeting Cards</title>
-<meta content="Luxury digital greeting cards for birthdays, anniversaries, holidays, friendship and more. Nine curated collections and a personalized AI Card Concierge. Printable cards coming soon." name="description"/>
+<meta content="Luxury digital greeting cards for birthdays, anniversaries, holidays, friendship and more. Nine curated collections and a personalized AI Card Concierge. Printable PDFs included with curated card purchases." name="description"/>
 <style>
 :root{--black:#101010;--ivory:#f5f1e9;--muted:#bcb6ad;--ink:#222;--line:#3a3835}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -648,7 +648,7 @@ a.ctl{display:inline-block;line-height:20px}
 .delivery-receipt .receipt-actions{display:grid;gap:12px;margin-top:22px}
 .delivery-receipt button,.delivery-receipt a{display:block;width:100%;border:1px solid #171717;background:#171717;color:white;padding:15px;font:11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer}
 .delivery-receipt .secondary{background:transparent;color:#171717}
-.delivery-receipt .receipt-status{font-weight:600;overflow-wrap:anywhere}
+.delivery-receipt [hidden],#deliveryTimingSection[hidden],#printLaterHint[hidden]{display:none!important}.delivery-receipt input,.delivery-receipt select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #aaa59b;background:#fffdf8;font:16px Arial;color:#171717}.delivery-receipt label{display:block;text-align:left;font-size:12px}.delivery-receipt #receiptPrint{background:#171717;color:white}.delivery-receipt .receipt-status{font-weight:600;overflow-wrap:anywhere}
 
 
 /* Larger recipient card — preserve the existing envelope and reveal sequence. */
@@ -1900,7 +1900,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 <div>
 <div class="eyebrow">LUXURY DIGITAL &amp; PRINTABLE GREETING CARDS <span style="font-size:.8em">· PRINTABLE COMING SOON</span></div>
 <h1>Impeccable taste.<br/><em>Unfiltered sentiments.</em></h1>
-<p class="sub"><strong class="hero-intro">Thoughtful sentiments. Unexpected humor. Impeccable presentation.</strong><span class="hero-explainer">Choose from our curated greeting cards or create something entirely yours with our AI Card Concierge. Personalize and send digitally. Printable cards coming soon.</span></p>
+<p class="sub"><strong class="hero-intro">Thoughtful sentiments. Unexpected humor. Impeccable presentation.</strong><span class="hero-explainer">Choose from our curated greeting cards or create something entirely yours with our AI Card Concierge. Personalize and send digitally, or print your curated card beautifully.</span></p>
 <div class="actions"><a class="btn" data-bu-catalog="1" href="#collections">Explore the collections</a><a class="btn outline" href="#bu-create-pair" onclick="event.preventDefault();document.getElementById('bu-create-pair').scrollIntoView({block:'start'});">Create a custom card</a><button hidden="" id="heroOpen" type="button">Open the featured card</button></div>
 </div><div aria-label="Signature stationery reveal" class="bu-luxe-stage"><div class="bu-luxe-motion"><div class="bu-luxe-envelope"><div class="bu-luxe-flap"></div><span class="bu-luxe-seal">BU.</span></div><div class="bu-luxe-book"><div class="bu-luxe-right"><span>Thoughtfully curated or uniquely yours.<br/><br/>Luxury digital greeting cards with a little more personality.</span><em>Beautifully understated. Occasionally unhinged.</em><small>BU.</small></div><div class="bu-luxe-leaf"><div><span class="bu-luxe-cover-copy">Not your<br/><i>average</i><br/>greeting card.</span></div><div></div></div></div></div></div>
 <div hidden=""><div class="card-stage">
@@ -2018,7 +2018,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 </div>
 <div class="delivery-field" id="emailDeliveryField"><label for="deliveryEmail">Recipient's email</label><input autocomplete="email" id="deliveryEmail" maxlength="254" placeholder="friend@example.com" type="email"/></div>
 <div class="delivery-field" hidden="" id="textDeliveryField"><label for="deliveryPhone">Recipient's phone number</label><input autocomplete="tel" id="deliveryPhone" maxlength="30" placeholder="(555) 555-5555" type="tel"/><p class="delivery-hint">After payment, we'll open your phone's messaging app with the private card link. You press Send.</p></div>
-<span class="f">When should it arrive?</span>
+<p id="printLaterHint" class="delivery-hint" hidden>No recipient contact information is required. Print or share your card after purchase.</p><div id="deliveryTimingSection"><span class="f">When should it arrive?</span>
 <div class="delivery-options">
 <label><input checked="" name="deliveryTiming" type="radio" value="now"/> Send now</label>
 <label><input name="deliveryTiming" type="radio" value="later"/> Schedule for later</label>
@@ -2029,7 +2029,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 <div class="delivery-field"><label for="deliveryZone">Recipient's time zone</label><select id="deliveryZone"><option value="America/Los_Angeles">Pacific</option><option value="America/Denver">Mountain</option><option value="America/Chicago">Central</option><option value="America/New_York">Eastern</option></select></div>
 <p class="delivery-warning" id="scheduleWarning">Scheduled email cards are delivered on the next 30-minute processing run after your chosen time. Please allow up to 30 minutes.</p>
 </div>
-<div class="checkout-price"><span>Digital greeting card</span><strong>$6.95</strong></div>
+</div><div class="checkout-price"><span>Digital &amp; printable greeting card</span><strong>$6.95</strong></div>
 <button class="ctl checkout-button" id="previewMyCardBtn" style="margin-bottom:12px" type="button">Preview My Card — Free</button>
 <p class="delivery-hint"><strong>Send digitally. Print beautifully. Or do both.</strong><br>Your purchase includes our signature digital envelope and a print-ready PDF.</p><button class="ctl solid checkout-button" id="previewRevealBtn" type="button">Continue to secure payment — $6.95</button>
 <p class="delivery-hint">Secure checkout powered by Stripe. Review your final total before paying.</p>
@@ -2109,8 +2109,8 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 <p id="receiptDescription">A little something worth sending.</p>
 <p class="receipt-status" id="receiptStatus" role="status"></p>
 <div class="receipt-actions">
-<button id="receiptPrimary" type="button">Send your card</button>
-<button class="secondary" id="receiptPrint" type="button">Download printable PDF</button><p class="delivery-hint">US Letter · Landscape · Actual size (100%) · Double-sided, flip on short edge. Trim and fold at guides.</p><button class="secondary" id="receiptCopy" type="button">Copy private card link</button>
+
+<button class="secondary" id="receiptPrint" type="button">Download printable PDF</button><p class="delivery-hint">5 × 7-inch folded card · US Letter · Landscape · Actual size (100%) · Double-sided, flip on short edge. Trim and fold at guides.</p><p>Prefer to send it digitally?</p><button class="secondary" id="receiptEmailChoice" type="button">Send by email</button><button class="secondary" id="receiptTextChoice" type="button">Send by text message</button><div id="receiptDeliveryForm" hidden><label for="receiptRecipient" id="receiptRecipientLabel">Recipient</label><input id="receiptRecipient" autocomplete="off"/><div id="receiptTiming"><label for="receiptWhen">Delivery timing</label><select id="receiptWhen"><option value="now">Send now</option><option value="later">Schedule for later</option></select><div id="receiptSchedule" hidden><label for="receiptDate">Date</label><input id="receiptDate" type="date"/><label for="receiptTime">Time</label><input id="receiptTime" type="time" value="09:00"/><label for="receiptZone">Recipient time zone</label><select id="receiptZone"><option value="America/Los_Angeles">Pacific</option><option value="America/Denver">Mountain</option><option value="America/Chicago">Central</option><option value="America/New_York">Eastern</option></select><p>Delivery is processed every 30 minutes.</p></div></div><button id="receiptPrimary" type="button">Send your card</button></div><button class="secondary" id="receiptCopy" type="button">Copy private card link</button>
 <button class="secondary" id="receiptClose" type="button">Close</button>
 </div>
 </div>
@@ -2404,6 +2404,7 @@ function deliveryMethod(){return form.querySelector('input[name=deliveryMethod]:
 function deliveryTiming(){return form.querySelector('input[name=deliveryTiming]:checked').value;}
 function updateDelivery(){
   const method=deliveryMethod();if(method==='print')form.querySelector('[name=deliveryTiming][value=now]').checked=true;const timing=deliveryTiming();
+  $('deliveryTimingSection').hidden=method==='print'; $('printLaterHint').hidden=method!=='print';
   $('emailDeliveryField').hidden=method!=='email';
   $('textDeliveryField').hidden=method!=='text';
   $('scheduleDeliveryFields').hidden=timing!=='later';
@@ -2423,7 +2424,7 @@ function validPhone(value){return /^\+?[0-9() .-]{7,30}$/.test(value) && value.r
 // Interpret the selected wall-clock time in the recipient's named time zone,
 // including daylight-saving changes, without relying on the sender's time zone.
 function scheduledUtc(dateValue,timeValue,zone){
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue)||!/^\\d{2}:\\d{2}$/.test(timeValue))
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)||!/^\d{2}:\d{2}$/.test(timeValue))
     throw Error('Choose a delivery date and time.');
   const [year,month,day]=dateValue.split('-').map(Number);
   const [hour,minute]=timeValue.split(':').map(Number);
@@ -2504,43 +2505,25 @@ const enc=new TextEncoder(), chunks=[], offsets=[0];let pos=0;function add(v){co
 
 async function printPurchased(){const b=$('receiptPrint');b.disabled=true;try{const r=await fetch(CHECKOUT_API+'/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:receiptData.sessionId})});const g=await r.json();if(!r.ok||!g.token)throw Error(g.error||'Payment verification failed');const base=g.i<100?legacyCatalog[g.i]:purchaseCatalog[g.i-100];if(!base)throw Error('Card unavailable');const s=composeSign(base,g);await buDownload({front:g.front||base.front,inside:g.inside||base.inside,sign:[s.main,s.by].filter(Boolean).join('\n'),photo:g.photo,ink:base.collection==='The Holiday Edit'?'#481d29':'#253343'});}catch(e){$('receiptStatus').textContent=e.message;}finally{b.disabled=false;}}
 $('receiptPrint').addEventListener('click',printPurchased);
-function displayReceipt(data){
-  receiptData=data;
-  $('deliveryReceipt').hidden=false;
-  $('receiptCopy').hidden=false;
-  $('receiptPrimary').hidden=false;
-  $('receiptPrimary').disabled=false;
-  $('receiptTitle').textContent='Your card is ready.';
-  $('receiptStatus').textContent='';
-  const delivery=data.delivery;
-  if(!delivery){
-    $('receiptDescription').textContent='Your payment is verified. Download your printable card or copy your private link to deliver digitally.';
-    $('receiptPrimary').hidden=true;
-  }else if(delivery.method==='email'){
-    if(delivery.timing==='later'&&delivery.scheduleAt){
-      const scheduledLabel=new Date(delivery.scheduleAt).toLocaleString('en-US',{
-        timeZone:delivery.zone||'America/Los_Angeles',dateStyle:'medium',timeStyle:'short'
-      });
-      $('receiptDescription').textContent='Ready to schedule your card for '+delivery.recipient+
-        ' on '+scheduledLabel+'. Delivery is processed every 30 minutes.';
-      $('receiptPrimary').textContent='Confirm scheduled email';
-    }else{
-      $('receiptDescription').textContent='Ready to send your card to '+delivery.recipient+'.';
-      $('receiptPrimary').textContent='Send card by email';
-    }
-  }else{
-    $('receiptDescription').textContent='Ready to text your card to '+delivery.recipient+'. You will press Send in your messaging app.';
-    $('receiptPrimary').textContent='Open text message';
-  }
-}
+let receiptMethod='email';
+function receiptTimingUpdate(){const later=receiptMethod==='email'&&$('receiptWhen').value==='later';$('receiptSchedule').hidden=!later;$('receiptPrimary').textContent=receiptMethod==='text'?'Open text message':later?'Confirm scheduled email':'Send card by email';}
+function chooseReceiptMethod(method,preset){receiptMethod=method;$('receiptDeliveryForm').hidden=false;$('receiptRecipientLabel').textContent=method==='email'?"Recipient's email address":"Recipient's phone number";$('receiptRecipient').type=method==='email'?'email':'tel';$('receiptRecipient').value=preset?.recipient||'';$('receiptTiming').hidden=method!=='email';$('receiptWhen').value=preset?.timing==='later'?'later':'now';if(preset?.scheduleAt){const zone=preset.zone||'America/Los_Angeles';$('receiptZone').value=zone;const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(preset.scheduleAt)).map(p=>[p.type,p.value]));$('receiptDate').value=parts.year+'-'+parts.month+'-'+parts.day;$('receiptTime').value=parts.hour+':'+parts.minute;}receiptTimingUpdate();}
+function displayReceipt(data){receiptData=data;$('deliveryReceipt').hidden=false;$('receiptCopy').hidden=false;$('receiptPrimary').disabled=false;$('receiptTitle').textContent='Your card is ready.';$('receiptDescription').textContent='One beautiful card. Two ways to deliver it. Both are yours.';$('receiptStatus').textContent=data.emailDelivered?'Your email delivery has already been confirmed.':'';$('receiptEmailChoice').hidden=!!data.emailDelivered;$('receiptDeliveryForm').hidden=true;if(data.delivery&&!data.emailDelivered)chooseReceiptMethod(data.delivery.method,data.delivery);}
+$('receiptEmailChoice').addEventListener('click',()=>chooseReceiptMethod('email'));
+$('receiptTextChoice').addEventListener('click',()=>chooseReceiptMethod('text'));
+$('receiptWhen').addEventListener('change',receiptTimingUpdate);
 async function copyGiftLink(){
   if(!receiptData)return;
   try{await navigator.clipboard.writeText(receiptData.url);$('receiptStatus').textContent='Private card link copied.';}
   catch(e){$('receiptStatus').textContent='Select and copy this private link: '+receiptData.url;}
 }
 async function deliverPurchasedCard(){
-  if(!receiptData||!receiptData.delivery)return;
-  const {delivery,sessionId,token,url}=receiptData;
+  if(!receiptData)return;
+  const {sessionId,token,url}=receiptData;
+  const recipient=$('receiptRecipient').value.trim(), timing=receiptMethod==='email'?$('receiptWhen').value:'now';
+  if(!(receiptMethod==='email'?validEmail(recipient):validPhone(recipient))){$('receiptStatus').textContent='Please enter a valid recipient '+(receiptMethod==='email'?'email address.':'phone number.');return;}
+  let scheduleAt=null;try{if(timing==='later')scheduleAt=scheduledUtc($('receiptDate').value,$('receiptTime').value,$('receiptZone').value);}catch(e){$('receiptStatus').textContent=e.message;return;}
+  const delivery={method:receiptMethod,recipient,timing,scheduleAt};
   if(delivery.method==='text'){
     const message='A little something Beautifully Unfiltered has your name on it. Open your card: '+url;
     const phone=delivery.recipient.replace(/[^+\d]/g,'');
@@ -2566,8 +2549,7 @@ async function deliverPurchasedCard(){
     $('receiptStatus').textContent=isScheduled
       ? 'Cloudflare checks scheduled cards every 30 minutes. Keep your private link for reference.'
       : 'Your recipient can open the private envelope from the email.';
-    $('receiptPrimary').hidden=true;
-    sessionStorage.removeItem(DELIVERY_RECEIPT_KEY);
+    $('receiptDeliveryForm').hidden=true; $('receiptEmailChoice').hidden=true; receiptData.emailDelivered=true; sessionStorage.setItem(DELIVERY_RECEIPT_KEY,JSON.stringify(receiptData));
   }catch(e){
     $('receiptStatus').textContent='Email was not confirmed: '+e.message+'. Please keep your private link.';
     $('receiptPrimary').disabled=false;
