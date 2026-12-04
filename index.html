@@ -2014,7 +2014,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 <span class="f">Delivery method</span>
 <div class="delivery-options">
 <label><input checked="" name="deliveryMethod" type="radio" value="email"/> Email</label>
-<label><input name="deliveryMethod" type="radio" value="text"/> Text message</label>
+<label><input name="deliveryMethod" type="radio" value="text"/> Text message</label><label><input name="deliveryMethod" type="radio" value="print"/> Print or share later</label>
 </div>
 <div class="delivery-field" id="emailDeliveryField"><label for="deliveryEmail">Recipient's email</label><input autocomplete="email" id="deliveryEmail" maxlength="254" placeholder="friend@example.com" type="email"/></div>
 <div class="delivery-field" hidden="" id="textDeliveryField"><label for="deliveryPhone">Recipient's phone number</label><input autocomplete="tel" id="deliveryPhone" maxlength="30" placeholder="(555) 555-5555" type="tel"/><p class="delivery-hint">After payment, we'll open your phone's messaging app with the private card link. You press Send.</p></div>
@@ -2031,7 +2031,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 </div>
 <div class="checkout-price"><span>Digital greeting card</span><strong>$6.95</strong></div>
 <button class="ctl checkout-button" id="previewMyCardBtn" style="margin-bottom:12px" type="button">Preview My Card — Free</button>
-<button class="ctl solid checkout-button" id="previewRevealBtn" type="button">Continue to secure payment — $6.95</button>
+<p class="delivery-hint"><strong>Send digitally. Print beautifully. Or do both.</strong><br>Your purchase includes our signature digital envelope and a print-ready PDF.</p><button class="ctl solid checkout-button" id="previewRevealBtn" type="button">Continue to secure payment — $6.95</button>
 <p class="delivery-hint">Secure checkout powered by Stripe. Review your final total before paying.</p>
 <p hidden="" id="buCatalogNotice">Personalization and preview are available. Purchase and delivery are not yet enabled for this card.</p><p class="delivery-warning" hidden="" id="deliveryError" role="alert"></p>
 </section>
@@ -2071,7 +2071,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 </div>
 <div class="controls" hidden="" id="previewPurchaseActions">
 <button class="ctl" id="previewEditCard" type="button">← Edit My Card</button>
-<button class="ctl solid" id="previewPurchaseCard" type="button">Continue to Secure Payment — $6.95</button>
+<p class="delivery-hint"><strong>Send digitally. Print beautifully. Or do both.</strong><br>Your purchase includes our signature digital envelope and a print-ready PDF.</p><button class="ctl solid" id="previewPurchaseCard" type="button">Continue to Secure Payment — $6.95</button>
 </div>
 <button class="backlink" id="editAgain" type="button">Edit personalization</button>
 </div>
@@ -2110,7 +2110,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 <p class="receipt-status" id="receiptStatus" role="status"></p>
 <div class="receipt-actions">
 <button id="receiptPrimary" type="button">Send your card</button>
-<button class="secondary" id="receiptCopy" type="button">Copy private card link</button>
+<button class="secondary" id="receiptPrint" type="button">Download printable PDF</button><p class="delivery-hint">US Letter · Landscape · Actual size (100%) · Double-sided, flip on short edge. Trim and fold at guides.</p><button class="secondary" id="receiptCopy" type="button">Copy private card link</button>
 <button class="secondary" id="receiptClose" type="button">Close</button>
 </div>
 </div>
@@ -2403,7 +2403,7 @@ let receiptData = null;
 function deliveryMethod(){return form.querySelector('input[name=deliveryMethod]:checked').value;}
 function deliveryTiming(){return form.querySelector('input[name=deliveryTiming]:checked').value;}
 function updateDelivery(){
-  const method=deliveryMethod(),timing=deliveryTiming();
+  const method=deliveryMethod();if(method==='print')form.querySelector('[name=deliveryTiming][value=now]').checked=true;const timing=deliveryTiming();
   $('emailDeliveryField').hidden=method!=='email';
   $('textDeliveryField').hidden=method!=='text';
   $('scheduleDeliveryFields').hidden=timing!=='later';
@@ -2467,7 +2467,7 @@ async function startCheckout() {
   if(location.protocol==='file:'){showDeliveryError('Checkout is available on the published website, not this local preview.');return;}
   if(active.photo&&!unifiedPhotoUrl){showDeliveryError('Please upload a photo before purchasing.');return;}
   if(purchaseId(active)<100){showDeliveryError("Purchase and delivery are not yet enabled for this card.");return;}
-  if(!$('fTo').value.trim()){showDeliveryError('Please enter your recipient’s name so we can address their envelope.');$('fTo').focus();return;}
+  if(deliveryMethod()!=='print'&&!$('fTo').value.trim()){showDeliveryError('Please enter your recipient’s name so we can address their envelope.');$('fTo').focus();return;}
   const method=deliveryMethod(),timing=deliveryTiming();
   if(timing==='later'&&method!=='email'){showDeliveryError('Scheduling is available for email only.');return;}
   let scheduleAt=null;
@@ -2488,11 +2488,22 @@ async function startCheckout() {
     });
     const result=await response.json();
     if(!response.ok||!result.url)throw new Error(result.error||'Checkout unavailable.');
-    sessionStorage.setItem(DELIVERY_PENDING_KEY,JSON.stringify({method,recipient,timing,scheduleAt,zone:$('deliveryZone').value}));
+    sessionStorage.setItem(DELIVERY_PENDING_KEY,JSON.stringify(method==='print'?null:{method,recipient,timing,scheduleAt,zone:$('deliveryZone').value}));
     location.href=result.url;
   }catch(error){showDeliveryError('Could not open checkout: '+error.message);button.disabled=false;updateDelivery();}
 }
 
+async function buDownload(c){
+const W=3300,H=2550, pages=[]; await document.fonts.ready;
+for(let side=0;side<2;side++){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=c.ink||'#253343';x.textAlign='center';x.textBaseline='middle';
+function lines(t,size,width,italic=false){x.font=(italic?'italic ':'')+size+'px Georgia, serif';let arr=[];for(const para of String(t||'').split('\n')){let line='';for(const word of para.split(/\s+/)){if(x.measureText((line+' '+word).trim()).width>width&&line){arr.push(line);line='';}for(const ch of word){if(x.measureText(line+ch).width>width&&line){arr.push(line);line='';}line+=ch;}line+=' ';}arr.push(line.trim());}return arr;}
+function block(t,cx,cy,size,maxH,italic=false){let l;do{l=lines(t,size,1200,italic);if(l.length*size*1.35<=maxH)break;size-=3;}while(size>24);l.forEach((v,i)=>x.fillText(v,cx,cy+(i-(l.length-1)/2)*size*1.35));}
+if(!side){block(c.front,2400,c.photo?760:1275,125,c.photo?650:1600);if(c.photo){const im=new Image();im.src=c.photo;await im.decode();const k=Math.min(1150/im.width,950/im.height);x.drawImage(im,2400-im.width*k/2,1450-im.height*k/2,im.width*k,im.height*k);}block('BU.',900,2180,48,100,true);}else{block(c.inside,2400,1050,82,1150);block(c.sign,2400,1840,55,420,true);}
+x.strokeStyle='#999';x.lineWidth=2;for(const yy of [225,2325]){for(const xx of [150,3150]){x.beginPath();x.moveTo(xx+(xx===150?-55:10),yy);x.lineTo(xx+(xx===150?-10:55),yy);x.stroke();}}for(const xx of [150,1650,3150]){for(const yy of [225,2325]){x.beginPath();x.moveTo(xx,yy+(yy===225?-55:10));x.lineTo(xx,yy+(yy===225?-10:55));x.stroke();}}pages.push(Uint8Array.from(atob(cv.toDataURL('image/jpeg',.96).split(',')[1]),v=>v.charCodeAt(0)));}
+const enc=new TextEncoder(), chunks=[], offsets=[0];let pos=0;function add(v){const b=typeof v==='string'?enc.encode(v):v;chunks.push(b);pos+=b.length;}function obj(n,v){offsets[n]=pos;add(n+' 0 obj\n');add(v);add('\nendobj\n');}add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None /Duplex /DuplexFlipShortEdge >> >>');obj(2,'<< /Type /Pages /Count 2 /Kids [3 0 R 6 0 R] >>');for(let i=0;i<2;i++){const n=3+i*3;obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /XObject << /Im '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');offsets[n+1]=pos;add((n+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 3300 /Height 2550 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+pages[i].length+' >>\nstream\n');add(pages[i]);add('\nendstream\nendobj\n');const stream='q 792 0 0 612 0 0 cm /Im Do Q';obj(n+2,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');}const start=pos;add('xref\n0 9\n0000000000 65535 f \n');for(let i=1;i<=8;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');const u=URL.createObjectURL(new Blob(chunks,{type:'application/pdf'}));const link=document.createElement('a');link.href=u;link.download='Beautifully-Unfiltered-Card.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+
+async function printPurchased(){const b=$('receiptPrint');b.disabled=true;try{const r=await fetch(CHECKOUT_API+'/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:receiptData.sessionId})});const g=await r.json();if(!r.ok||!g.token)throw Error(g.error||'Payment verification failed');const base=g.i<100?legacyCatalog[g.i]:purchaseCatalog[g.i-100];if(!base)throw Error('Card unavailable');const s=composeSign(base,g);await buDownload({front:g.front||base.front,inside:g.inside||base.inside,sign:[s.main,s.by].filter(Boolean).join('\n'),photo:g.photo,ink:base.collection==='The Holiday Edit'?'#481d29':'#253343'});}catch(e){$('receiptStatus').textContent=e.message;}finally{b.disabled=false;}}
+$('receiptPrint').addEventListener('click',printPurchased);
 function displayReceipt(data){
   receiptData=data;
   $('deliveryReceipt').hidden=false;
@@ -2503,7 +2514,7 @@ function displayReceipt(data){
   $('receiptStatus').textContent='';
   const delivery=data.delivery;
   if(!delivery){
-    $('receiptDescription').textContent='Your payment is verified. Copy your private link below to deliver your card.';
+    $('receiptDescription').textContent='Your payment is verified. Download your printable card or copy your private link to deliver digitally.';
     $('receiptPrimary').hidden=true;
   }else if(delivery.method==='email'){
     if(delivery.timing==='later'&&delivery.scheduleAt){
