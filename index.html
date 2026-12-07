@@ -2027,10 +2027,8 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 <span class="f">Delivery method</span>
 <div class="delivery-options">
 <label><input checked="" name="deliveryMethod" type="radio" value="print"/> Decide after payment / print</label><label><input name="deliveryMethod" type="radio" value="email"/> Email</label>
-<label><input name="deliveryMethod" type="radio" value="text"/> Text message</label>
 </div>
 <div class="delivery-field" id="emailDeliveryField"><label for="deliveryEmail">Recipient's email</label><input autocomplete="email" id="deliveryEmail" maxlength="254" placeholder="friend@example.com" type="email"/></div>
-<div class="delivery-field" hidden="" id="textDeliveryField"><label for="deliveryPhone">Recipient's phone number</label><input autocomplete="tel" id="deliveryPhone" maxlength="30" placeholder="(555) 555-5555" type="tel"/><p class="delivery-hint">After payment, we'll open your phone's messaging app with the private card link. You press Send.</p></div>
 <span class="f">When should it arrive?</span>
 <div class="delivery-options">
 <label><input checked="" name="deliveryTiming" type="radio" value="now"/> Send now</label>
@@ -2077,7 +2075,7 @@ function buBoutique(node,title){const copy=node.querySelector(':scope > .bu-art-
 </div>
 <div class="share-panel" hidden="" id="sharePanel">
 <h3>Ready to make someone's day?</h3>
-<p>Copy a private card link to send by text or email. The recipient opens the envelope directly.</p>
+<p>Copy a private card link to share personally. The recipient opens the envelope directly.</p>
 <div class="controls"><button class="ctl solid" id="copyCardLink" type="button">Copy card link</button><button class="ctl" id="shareCardLink" type="button">Share card</button></div>
 <p class="share-status" id="shareStatus" role="status"></p>
 <p class="tiny">Preview only · No checkout or automatic delivery. Anyone with the link can open this card. Links work once the website is hosted online.</p>
@@ -2418,7 +2416,6 @@ function deliveryTiming(){return form.querySelector('input[name=deliveryTiming]:
 function updateDelivery(){
   const method=deliveryMethod(),timing=deliveryTiming();
   $('emailDeliveryField').hidden=method!=='email';
-  $('textDeliveryField').hidden=method!=='text';
   $('scheduleDeliveryFields').hidden=timing!=='later';
   const unsupported=timing==='later'&&method!=='email';
   $('previewRevealBtn').disabled=unsupported;
@@ -2431,7 +2428,6 @@ function updateDelivery(){
 form.querySelectorAll('input[name=deliveryMethod],input[name=deliveryTiming]').forEach(x=>x.addEventListener('change',updateDelivery));
 function showDeliveryError(message){$('deliveryError').textContent=message;$('deliveryError').hidden=false;}
 function validEmail(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length<=254;}
-function validPhone(value){return /^\+?[0-9() .-]{7,30}$/.test(value) && value.replace(/\D/g,'').length>=7;}
 
 // Interpret the selected wall-clock time in the recipient's named time zone,
 // including daylight-saving changes, without relying on the sender's time zone.
@@ -2488,9 +2484,8 @@ async function startCheckout() {
     try{scheduleAt=scheduledUtc($('deliveryDate').value,$('deliveryTime').value,$('deliveryZone').value);}
     catch(error){showDeliveryError(error.message);return;}
   }
-  const recipient=(method==='email' ? $('deliveryEmail').value : method==='text' ? $('deliveryPhone').value : '').trim();
+  const recipient=(method==='email' ? $('deliveryEmail').value : '').trim();
   if(method==='email'&&!validEmail(recipient)){showDeliveryError('Please enter a valid recipient email.');return;}
-  if(method==='text'&&!validPhone(recipient)){showDeliveryError('Please enter a valid phone number.');return;}
   const button=$('previewRevealBtn');
   button.disabled=true;button.textContent='Connecting to secure checkout…';
   try {
@@ -2507,6 +2502,7 @@ async function startCheckout() {
 }
 
 function displayReceipt(data){
+  if(data.delivery?.method!=='email') data.delivery=null;
   receiptData=data;
   $('deliveryReceipt').hidden=false;
   $('receiptCopy').hidden=false;
@@ -2532,9 +2528,6 @@ function displayReceipt(data){
       $('receiptDescription').textContent='Ready to send your card to '+delivery.recipient+'.';
       $('receiptPrimary').textContent='Send card by email';
     }
-  }else{
-    $('receiptDescription').textContent='Ready to text your card to '+delivery.recipient+'. You will press Send in your messaging app.';
-    $('receiptPrimary').textContent='Open text message';
   }
 }
 async function copyGiftLink(){
@@ -2545,14 +2538,7 @@ async function copyGiftLink(){
 async function deliverPurchasedCard(){
   if(!receiptData||!receiptData.delivery)return;
   const {delivery,sessionId,token,url}=receiptData;
-  if(delivery.method==='text'){
-    const message='A little something Beautifully Unfiltered has your name on it. Open your card: '+url;
-    const phone=delivery.recipient.replace(/[^+\d]/g,'');
-    // Native SMS requires the customer to press Send; desktop devices may not support it.
-    location.href='sms:'+phone+'?body='+encodeURIComponent(message);
-    $('receiptStatus').textContent='Your messaging app should open. Press Send there. If not, copy the private link below.';
-    return;
-  }
+
   $('receiptPrimary').disabled=true;
   const isScheduled=delivery.timing==='later'&&Boolean(delivery.scheduleAt);
   $('receiptStatus').textContent=isScheduled?'Scheduling your card…':'Sending your card…';
@@ -2665,7 +2651,7 @@ function canShare(){
 }
 $('copyCardLink').addEventListener('click',async()=>{
   if(!canShare())return;
-  try{await navigator.clipboard.writeText(makeCardUrl());$('shareStatus').textContent='Card link copied. Paste it into a text or email!';}
+  try{await navigator.clipboard.writeText(makeCardUrl());$('shareStatus').textContent='Card link copied. Share it personally!';}
   catch(e){$('shareStatus').textContent='Copying was blocked by your browser. Try Share card instead.';}
 });
 $('shareCardLink').addEventListener('click',async()=>{
