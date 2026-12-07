@@ -2212,14 +2212,14 @@ function makeReveal(pre){
   function writeSign(){fillSign($(pre+'Sign'),composeSign(card,pers));}
   function reset(){
     clear();state='closed';
-    if(pre==='dlg'){const preview=st.closest('#reveal');if(preview){preview.classList.remove('preview-complete');$('previewPurchaseActions').hidden=true;}}
+    if(pre==='dlg'){const preview=st.closest('#reveal');if(preview){preview.classList.remove('preview-complete');$('previewPurchaseActions').hidden=true;$('previewPurchaseActions').classList.remove('has-scratch');}}
     st.classList.add('instant');st.classList.remove(...STEPS,'rec-opening','rec-rising','rec-front','rec-inside');
     // inside + sign-off are not in the DOM until their beat
     $(pre+'Inside').textContent='';$(pre+'Sign').textContent='';
     $(pre+'Front').textContent=card.front;$(pre+'To').textContent=pre==='dlg' && pers.to.trim()?pers.to.trim():toLabel(pers.to);$(pre+'To').classList.toggle('long-name',pers.to.trim().length>18);
     env.disabled=false;env.removeAttribute('tabindex');env.setAttribute('aria-label',toLabel(pers.to)+'. Open the envelope');
     skip.hidden=true;replay.hidden=true;after.hidden=true;after.classList.remove('show');live.textContent='';
-    if(pre==='dlg'){$('dlgScratchJump').hidden=true;$('dlgGiftNote').hidden=true;$('dlgGiftNote').classList.remove('show');$('dlgGiftNoteText').textContent='';resetScratchNote();}
+    if(pre==='dlg'){$('dlgGiftNote').before($('dlgScratchJump'));$('dlgScratchJump').hidden=true;$('dlgGiftNote').hidden=true;$('dlgGiftNote').classList.remove('show');$('dlgGiftNoteText').textContent='';resetScratchNote();}
     void st.offsetWidth;st.classList.remove('instant');
   }
   function finish(){
@@ -2233,7 +2233,7 @@ function makeReveal(pre){
     live.textContent=card.front+' '+card.inside+' '+composeSign(card,pers).main+' '+composeSign(card,pers).by;
     if(pre==='dlg'&&pers.note&&pers.note.trim()){
       $('dlgGiftNoteText').textContent=pers.note.trim();
-      $('dlgGiftNote').hidden=false;$('dlgScratchJump').hidden=false;/* Scratch surface is painted after its panel becomes visible. */
+      $('dlgGiftNote').hidden=false;$('dlgScratchJump').hidden=false; if(st.closest('.customer-preview-mode')) $('previewPurchaseActions').prepend($('dlgScratchJump'));
     }
     after.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>after.classList.add('show')));
     if(document.activeElement===env||document.activeElement===skip)replay.focus({preventScroll:true});
@@ -2269,7 +2269,7 @@ function makeReveal(pre){
       at(3400,()=>{state='front';unfoldCard();});
     }
   }
-  if(pre==='dlg')$('dlgScratchJump').addEventListener('click',()=>{$('dlgGiftNote').classList.add('show');$('dlgScratchJump').hidden=true;setupScratchNote();});
+  if(pre==='dlg')$('dlgScratchJump').addEventListener('click',()=>{$('dlgGiftNote').classList.add('show');$('dlgScratchJump').hidden=true;requestAnimationFrame(()=>requestAnimationFrame(setupScratchNote));});
   if(pre==='dlg')$('dlgGiftNoteBack').addEventListener('click',()=>{$('dlgGiftNote').classList.remove('show');$('dlgScratchJump').hidden=false;});
   if(pre==='dlg'){$('dlgOpenCard').addEventListener('click',()=>{if(state==='front')unfoldCard();});st.querySelector('.bcard').addEventListener('click',()=>{if(state==='front')unfoldCard();});}
   env.addEventListener('click',open);
@@ -3422,10 +3422,17 @@ font-weight:400!important;letter-spacing:-.035em!important;text-align:center!imp
 @media(prefers-reduced-motion:no-preference){.bu-luxe-envelope,.bu-luxe-flap,.bu-luxe-seal,.bu-luxe-book,.bu-luxe-leaf{animation-duration:13s!important;animation-iteration-count:infinite!important}}
 #pvScratch:not([hidden]){display:block!important} .bu-preview-note{position:relative;min-height:80px;display:grid;place-items:center;padding:12px;border:1px solid #c9bba7} #pvTestNote{position:absolute;inset:0;border:0;background:linear-gradient(125deg,#c1b19b,#eee4d4,#bbaa93);color:#342d25;font:italic 18px Georgia} #pvScratch.bu-note-tested #pvTestNote{position:static;background:none;font:11px Arial;text-decoration:underline;margin-top:10px} #pvScratch:not(.bu-note-tested) #pvNote{visibility:hidden}
 #reveal.customer-preview-mode:has(#dlgGiftNote.show) #previewPurchaseActions{display:none!important} #reveal.customer-preview-mode #dlgGiftNote.show{z-index:120!important} #reveal.customer-preview-mode #dlgScratchJump:not([hidden]){z-index:115!important;bottom:calc(env(safe-area-inset-bottom,0px) + 145px)!important}
-#dlgScratchCanvas{touch-action:none} #dlgScratchWrap:not(.revealed) #dlgGiftNoteText{visibility:hidden} #dlgScratchWrap.revealed #dlgGiftNoteText{visibility:visible}
+#dlgScratchCanvas{touch-action:none} #dlgScratchWrap:not(.revealed) #dlgGiftNoteText{visibility:visible} #dlgScratchWrap.revealed #dlgGiftNoteText{visibility:visible}
 #blank-canvas .bc-controls button,#blank-canvas input[type=file]::file-selector-button{border:1px solid #746c60;background:#f5f0e7;color:#28251f;padding:11px 15px;font:11px Arial;letter-spacing:.1em;text-transform:uppercase;cursor:pointer} #blank-canvas .bc-controls button:hover,#blank-canvas input[type=file]::file-selector-button:hover{background:#28251f;color:#f5f0e7}
 #blank-canvas .bc-controls input[type=file]{max-width:100%;font:12px Arial}
 .bu-luxe-right,.bu-luxe-leaf>div{background-image:linear-gradient(105deg,#e9dfce55,#fff9ee22),var(--bu-paper)!important;background-size:cover!important}
 #featured-edit .collection-preview{background-image:repeating-linear-gradient(117deg,#ffffff08 0px,#ffffff08 1px,#00000005 2px,transparent 4px)!important;box-shadow:0 8px 19px #30251b24,inset 0 0 0 1px #ffffff22!important}
 @media(max-width:700px){#bu-phone-feature{grid-template-columns:minmax(0,1fr)!important;gap:24px!important}#bu-phone-feature #card-concierge{position:relative!important;min-width:0!important;width:100%!important;height:auto!important;overflow:visible!important}#bu-phone-feature .bu-chat-phone{position:relative!important;inset:auto!important;transform:none!important;margin:0 auto!important;max-width:100%!important}}
-</style><script>document.getElementById('pvTestNote').addEventListener('click',function(){const shown=document.getElementById('pvScratch').classList.toggle('bu-note-tested');this.textContent=shown?'Hide message':'Test reveal';});</script></body></html>
+</style><script>document.getElementById('pvTestNote').addEventListener('click',function(){const shown=document.getElementById('pvScratch').classList.toggle('bu-note-tested');this.textContent=shown?'Hide message':'Test reveal';});</script><style>
+#reveal.recipient-mode.customer-preview-mode.preview-complete #stepReveal{display:flex!important;flex-direction:column!important;overflow-y:auto!important;height:100dvh!important;}
+#reveal.recipient-mode.customer-preview-mode.preview-complete #dlgStage{position:relative!important;inset:auto!important;flex:0 0 auto!important;height: min(82dvh,740px)!important;min-height: min(82dvh,740px)!important;}
+#reveal.recipient-mode.customer-preview-mode.preview-complete #previewPurchaseActions:not([hidden]){position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;margin:12px auto 24px!important;flex:0 0 auto!important;}
+#reveal.recipient-mode.customer-preview-mode #previewPurchaseActions #dlgScratchJump:not([hidden]){display:block!important;position:static!important;transform:none!important;width:100%!important;max-width:none!important;padding:14px!important;background:#e5d8c3!important;color:#29231f!important;border:1px solid #bca98c!important;font:italic 18px Georgia!important;cursor:pointer!important;}
+#reveal.recipient-mode.customer-preview-mode:has(#dlgGiftNote.show) #previewPurchaseActions:not([hidden]){display:none!important;}
+#dlgScratchWrap:not(.revealed) #dlgGiftNoteText{visibility:visible!important;}
+</style></body></html>
